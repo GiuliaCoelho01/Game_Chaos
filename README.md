@@ -25,9 +25,3 @@ O **GAME CHAOS** transforma partidas comuns em desafios imprevisíveis e competi
 
 ---
 
-## Como executar no Android Studio
-
-1. Clone ou extraia este repositório no seu computador.
-2. Abra a pasta do projeto no **Android Studio**.
-3. Aguarde a sincronização do **Gradle**.
-4. Conecte um celular Android ou inicie um emulador e clique em **Run**.
