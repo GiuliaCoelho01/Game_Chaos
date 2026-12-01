@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GAME CHAOS – Demo automática</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#17172B;--c1:#23233F;--c2:#2F2F52;--pu:#7047EB;--bl:#397BFF;--pk:#FF4FA3;--gd:#FFD166;--gr:#45D483;--t2:#A0A0C0;--s:1}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#0e0e1d;overflow:hidden;font-family:Roboto,system-ui,sans-serif;color:#fff}
+body.paused *{animation-play-state:paused!important}
+#bg{position:fixed;inset:0;width:100%;height:100%}
+#stage{position:fixed;inset:0;display:grid;place-items:center}
+#phone{width:380px;height:780px;border-radius:54px;background:#0a0a14;padding:10px;position:relative;transform:scale(var(--s));box-shadow:0 0 0 2px #3b3b60,0 0 0 5px #0a0a14,0 40px 120px rgba(112,71,235,.5)}
+#phone:before,#phone:after{content:"";position:absolute;right:-6px;width:4px;border-radius:3px;background:#2a2a48}
+#phone:before{top:150px;height:70px}#phone:after{top:240px;height:44px}
+#screen{position:relative;width:360px;height:760px;border-radius:44px;overflow:hidden;background:var(--bg)}
+#bgc{position:absolute;inset:0;width:360px;height:760px}
+#status{position:absolute;top:0;left:0;right:0;height:30px;display:flex;justify-content:space-between;align-items:center;padding:6px 28px 0;font-size:12px;font-weight:500;z-index:30}
+#status:after{content:"";position:absolute;left:50%;top:9px;width:11px;height:11px;margin-left:-5px;border-radius:50%;background:#05050c}
+.scr{position:absolute;left:0;right:0;top:0;bottom:0;padding:34px 20px 0;opacity:0;pointer-events:none;transform:translateY(14px);transition:opacity .4s,transform .4s;overflow:hidden}
+.scr.nv{bottom:80px}
+.scr.on{opacity:1;transform:none}
+.ctr{display:flex;flex-direction:column;justify-content:center}
+.col{display:flex;flex-direction:column}.row{display:flex;align-items:center}
+.t24{font-size:24px;font-weight:700}.t2{color:var(--t2)}
+.sub{font-size:13px;color:var(--t2)}
+.sp{flex:none}
+.bt{height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:16px;color:#fff;text-align:center;transition:transform .15s,filter .15s,background .4s;padding:0 16px;width:100%;flex:none}
+.g1{background:linear-gradient(90deg,#7047EB,#397BFF)}.g2{background:linear-gradient(90deg,#FF4FA3,#FFD166)}.g3{background:linear-gradient(90deg,#397BFF,#7047EB)}.g4{background:linear-gradient(90deg,#7047EB,#FF4FA3,#397BFF)}.gg{background:#2F2F52}.gd{background:linear-gradient(90deg,#A9A9A9,#888)}.gv{background:linear-gradient(90deg,#45D483,#45D483)}.gx{background:linear-gradient(90deg,#444,#000)}
+.press{transform:scale(.96)!important;filter:brightness(1.2)}
+.card{background:var(--c1);border-radius:20px;padding:16px}
+.back{width:42px;height:42px;border-radius:50%;background:var(--c1);display:grid;place-items:center;margin:8px 0}
+/* splash */
+#s-splash{padding:0;align-items:center;justify-content:center;padding:24px}
+.sc{width:130px;height:130px;border-radius:50%;background:radial-gradient(circle closest-side,#7047EB,#FF4FA3,#397BFF);display:grid;place-items:center;transform:scale(.5)}
+.on .sc{animation:sc .8s ease-out forwards}@keyframes sc{to{transform:scale(1)}}
+/* home */
+.mode{border-radius:20px;padding:20px;display:flex;align-items:center;gap:16px;transition:transform .15s,filter .15s;flex:none}
+.mode b{display:block;font-size:18px;margin-bottom:4px}.mode span{font-size:12px;color:rgba(255,255,255,.85);line-height:1.3;display:block}
+.xp{display:flex;align-items:center;gap:16px;flex:none}
+.badge{width:56px;height:56px;border-radius:50%;background:radial-gradient(circle closest-side,#7047EB,#397BFF);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--gd);flex:none}
+.xpc{flex:1}.xpr{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.xpr .s{font-size:12px;font-weight:700;color:var(--t2)}.xpr b{font-size:14px;color:var(--gd)}
+.track{height:10px;border-radius:5px;background:var(--c2);overflow:hidden}.fill{display:block;height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,#FF4FA3,#FFD166);transition:width 1s}
+/* catalog */
+.tf{position:relative;height:56px;border-radius:14px;border:1px solid var(--c1);display:flex;align-items:center;padding:0 16px;font-size:16px;transition:border-color .2s;flex:none}
+.tf label{position:absolute;left:12px;top:17px;font-size:16px;color:var(--t2);transition:.2s;padding:0 4px;background:transparent}
+.tf.f{border:2px solid var(--pu);padding:0 15px}.tf.f label,.tf.h label{top:-9px;font-size:12px;background:var(--bg)}.tf.f label{color:var(--pu)}
+.caret{width:2px;height:20px;background:#fff;margin-left:1px;animation:bl 1s steps(1) infinite;display:none}.tf.f .caret{display:block}
+@keyframes bl{50%{opacity:0}}
+.chips{display:flex;gap:8px;overflow:hidden;flex:none}.chip{border-radius:12px;background:var(--c1);padding:8px 14px;font-size:12px;font-weight:700;color:var(--t2);white-space:nowrap}.chip.a{background:var(--pu);color:#fff}
+.gcard{position:relative;border-radius:18px;background:var(--c1);border:2px solid transparent;overflow:hidden;flex:none;transition:transform .15s,filter .15s,background .3s,border-color .3s}
+.gcard.sel{background:var(--c2);border-color:var(--pu)}.gcard.hide{display:none}
+.gcard svg.dc,.mcard svg.dc{position:absolute;inset:0;width:100%;height:100%}
+.gcard .in{position:relative;display:flex;align-items:center;gap:16px;padding:16px}
+.gcard b{font-size:18px;display:block;white-space:nowrap}.gcard .ct{font-size:13px;font-weight:500;color:var(--bl);margin:4px 0}.gcard .ds{font-size:12px;color:var(--t2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.logo{display:grid;place-items:center;border-radius:16px;flex:none}
+/* sorteio */
+.sbox{height:260px;border-radius:24px;background:radial-gradient(circle 130px at 50% 50%,#7047EB,#FF4FA3,#397BFF);border:3px solid rgba(255,209,102,.8);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;flex:none}
+.sci{width:90px;height:90px;border-radius:50%;background:var(--c2);display:grid;place-items:center;margin-bottom:20px}
+.spin{animation:sp .9s linear infinite}@keyframes sp{from{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(1.15)}to{transform:rotate(360deg) scale(1)}}
+.pop{animation:pp .5s}@keyframes pp{50%{transform:scale(1.15)}}
+.fade{opacity:0;transform:translateY(16px);transition:.5s;display:none}.fade.in{opacity:1;transform:none}
+.mcard{position:relative;border-radius:20px;background:var(--c1);overflow:hidden;flex:none}
+.bdg{display:flex;align-items:center;gap:6px;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700}
+/* secreta */
+.hide-card{display:flex;flex-direction:column;align-items:center;padding:24px 0}
+/* caos */
+.cc{border-radius:16px;background:var(--c1);padding:16px;flex:none;opacity:0;transform:translateY(20px);transition:.5s}.cc.in{opacity:1;transform:none}
+/* resultado */
+.ck{width:20px;height:20px;border-radius:4px;display:grid;place-items:center;flex:none}
+.pb{font-size:42px;font-weight:700;color:var(--gd);transition:color .4s}
+.saved{position:absolute;left:50%;bottom:-10px;transform:translate(-50%,10px);background:rgba(69,212,131,.2);color:var(--gr);padding:6px 14px;border-radius:12px;font-size:12px;font-weight:700;opacity:0;transition:.4s;white-space:nowrap}.saved.in{opacity:1;transform:translate(-50%,0)}
+/* ranking etc */
+.pl{display:flex;align-items:center;gap:12px;border-radius:16px;background:var(--c1);padding:14px;flex:none}
+.pos{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;flex:none}
+.av{width:44px;height:44px;border-radius:50%;background:rgba(112,71,235,.3);display:grid;place-items:center;flex:none}
+.tabs{display:flex;background:var(--c1);border-radius:14px;padding:4px;flex:none}.tabs div{flex:1;text-align:center;padding:10px;border-radius:10px;font-size:13px;font-weight:700;color:var(--t2)}.tabs .a{background:var(--pu);color:#fff}
+.ac{display:flex;align-items:center;gap:14px;border-radius:16px;background:var(--c1);padding:14px;border:2px solid transparent;flex:none}
+.ac.un{border-color:var(--gd)}.ac.new{animation:glow 1.4s .5s 2}
+@keyframes glow{50%{box-shadow:0 0 28px rgba(255,209,102,.7);transform:scale(1.03)}}
+.ib{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;flex:none}
+.sc2{flex:1;border-radius:16px;background:var(--c1);padding:14px}.sc2 .h{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--t2);margin-bottom:6px}.sc2 b{font-size:22px}
+#nav{position:absolute;left:0;right:0;bottom:0;height:80px;background:var(--c1);display:flex;justify-content:space-around;align-items:flex-start;padding-top:12px;transform:translateY(100%);transition:transform .4s;z-index:20}#nav.show{transform:none}
+#nav div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:500;color:var(--t2);width:64px}
+#nav div i{width:64px;height:32px;border-radius:16px;display:grid;place-items:center;font-style:normal;transition:background .3s}#nav div svg{fill:var(--t2)}
+#nav div.act{color:var(--pu)}#nav div.act i{background:rgba(112,71,235,.2)}#nav div.act svg{fill:var(--pu)}
+#cur{position:absolute;left:180px;top:700px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.28);border:2px solid rgba(255,255,255,.9);transform:translate(-50%,-50%);transition:left .8s cubic-bezier(.45,0,.2,1),top .8s cubic-bezier(.45,0,.2,1),transform .15s,background .15s;z-index:60;pointer-events:none;box-shadow:0 0 18px rgba(255,255,255,.35)}
+#cur.down{transform:translate(-50%,-50%) scale(.65);background:rgba(255,255,255,.6)}
+.rip{position:absolute;width:20px;height:20px;border-radius:50%;border:3px solid #fff;z-index:59;pointer-events:none;transform:translate(-50%,-50%) scale(.3);animation:rip .7s ease-out forwards}
+@keyframes rip{to{transform:translate(-50%,-50%) scale(3.4);opacity:0}}
+#ctl{position:fixed;right:18px;bottom:18px;z-index:99;display:flex;gap:8px;opacity:.35;transition:opacity .2s}#ctl:hover{opacity:1}
+#ctl button{background:rgba(35,35,63,.9);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:8px 14px;font:500 12px Roboto,sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div id="stage"><div id="phone"><div id="screen">
+<canvas id="bgc" width="720" height="1520"></canvas>
+<div id="status"><span>9:41</span><span style="display:flex;gap:6px;align-items:center"><svg width="16" height="12" viewBox="0 0 16 12" fill="#fff"><rect x="0" y="8" width="3" height="4"/><rect x="4.3" y="5" width="3" height="7"/><rect x="8.6" y="2.5" width="3" height="9.5"/><rect x="13" y="0" width="3" height="12"/></svg><svg width="22" height="11" viewBox="0 0 22 11"><rect x=".5" y=".5" width="18" height="10" rx="3" fill="none" stroke="#fff"/><rect x="2" y="2" width="13" height="7" rx="1.5" fill="#fff"/></svg></span></div>
+<div id="app"></div>
+<nav id="nav"></nav>
+<div id="cur"></div>
+</div></div></div>
+<div id="ctl"><button id="bp">Pausar</button><button id="br">Reiniciar Demo</button></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+/* ---------- ícones (Material, preenchidos) ---------- */
+const IC={home:'M10 19v-5h4v5c0 .55.45 1 1 1h3c.55 0 1-.45 1-1v-7h1.7c.46 0 .68-.57.33-.87L12.67 3.6c-.38-.34-.96-.34-1.34 0l-8.36 7.53c-.34.3-.13.87.33.87H5v7c0 .55.45 1 1 1h3c.55 0 1-.45 1-1z',
+pad:'M21.58 16.09l-1.09-7.66C20.21 6.46 18.52 5 16.53 5H7.47C5.48 5 3.79 6.46 3.51 8.43l-1.09 7.66C2.2 17.63 3.39 19 4.94 19c.68 0 1.32-.27 1.8-.75L9 16h6l2.25 2.25c.48.48 1.13.75 1.8.75 1.56 0 2.75-1.37 2.53-2.91zM11 11H9v2H8v-2H6v-1h2V8h1v2h2v1zm4-1c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm2 3c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z',
+rank:'M7.5 21H2V9h5.5v12zm7.25-18h-5.5v18h5.5V3zM22 11h-5.5v10H22V11z',
+cup:'M19 5h-2V4c0-.55-.45-1-1-1H8c-.55 0-1 .45-1 1v1H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H8c-.55 0-1 .45-1 1s.45 1 1 1h8c.55 0 1-.45 1-1s-.45-1-1-1h-3v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z',
+user:'M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v1c0 .55.45 1 1 1h14c.55 0 1-.45 1-1v-1c0-2.66-5.33-4-8-4z',
+dice:'M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM7.5 18c-.83 0-1.5-.67-1.5-1.5S6.67 15 7.5 15s1.5.67 1.5 1.5S8.33 18 7.5 18zm0-9C6.67 9 6 8.33 6 7.5S6.67 6 7.5 6 9 6.67 9 7.5 8.33 9 7.5 9zm4.5 4.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4.5 4.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm0-9c-.83 0-1.5-.67-1.5-1.5S15.67 6 16.5 6s1.5.67 1.5 1.5S17.33 9 16.5 9z',
+fire:'M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8z',
+eyeoff:'M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z',
+block:'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM4 12c0-4.42 3.58-8 8-8 1.85 0 3.55.63 4.9 1.69L5.69 16.9C4.63 15.55 4 13.85 4 12zm8 8c-1.85 0-3.55-.63-4.9-1.69L18.31 7.1C19.37 8.45 20 10.15 20 12c0 4.42-3.58 8-8 8z',
+star:'M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z',
+awe:'M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z',
+ok:'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z',
+no:'M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm4.3 13.3c-.39.39-1.02.39-1.41 0L12 12.41 9.11 15.3c-.39.39-1.02.39-1.41 0a.9959.9959 0 010-1.41L10.59 11 7.7 8.11a.9959.9959 0 010-1.41c.39-.39 1.02-.39 1.41 0L12 9.59l2.89-2.89c.39-.39 1.02-.39 1.41 0 .39.39.39 1.02 0 1.41L13.41 11l2.89 2.89c.38.38.38 1.02 0 1.4z',
+bar:'M5 9.2h3V19H5V9.2zM10.6 5h2.8v14h-2.8V5zm5.6 8H19v6h-2.8v-6z',
+hist:'M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z',
+back:'M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z',
+lock:'M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zM9 8V6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9z',
+tgt:'M19.07 4.93l-1.41 1.41C19.1 7.79 20 9.79 20 12c0 4.42-3.58 8-8 8s-8-3.58-8-8c0-4.08 3.05-7.44 7-7.93v2.02C8.16 6.57 6 9.03 6 12c0 3.31 2.69 6 6 6s6-2.69 6-6c0-1.66-.67-3.16-1.76-4.24l-1.41 1.41C15.55 9.9 16 10.9 16 12c0 2.21-1.79 4-4 4s-4-1.79-4-4c0-1.86 1.28-3.41 3-3.86v2.14c-.6.35-1 .98-1 1.72 0 1.1.9 2 2 2s2-.9 2-2c0-.74-.4-1.38-1-1.72V2h-1C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10c0-2.76-1.12-5.26-2.93-7.07z',
+gps:'M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3c-.46-4.17-3.77-7.48-7.94-7.94V1h-2v2.06C6.83 3.52 3.52 6.83 3.06 11H1v2h2.06c.46 4.17 3.77 7.48 7.94 7.94V23h2v-2.06c4.17-.46 7.48-3.77 7.94-7.94H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z',
+prem:'M9.68 13.69L12 11.93l2.31 1.76-.88-2.85L15.75 9h-2.84L12 6.19 11.09 9H8.25l2.31 1.84-.88 2.85zM20 10c0-4.42-3.58-8-8-8s-8 3.58-8 8c0 2.03.76 3.87 2 5.28V23l6-2 6 2v-7.72c1.24-1.41 2-3.25 2-5.28zm-8-6c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6 2.69-6 6-6z',
+mil:'M17 10.43V2H7v8.43c0 .35.18.68.49.86l4.18 2.51-.99 2.34-3.41.29c-.51.04-.73.68-.34 1.01l2.59 2.25-.79 3.34c-.12.51.43.9.87.63L12 20.75l2.91 1.78c.44.27.99-.12.87-.63l-.79-3.34 2.59-2.25c.39-.34.17-.97-.34-1.01l-3.41-.29-.99-2.34 4.18-2.51c.3-.18.48-.5.48-.86zM11 11.14L9 9.94V4h2v7.14zm4-1.2l-2 1.2V4h2v5.94z',
+refresh:'M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z',
+rocket:'M12 2.5s4.5 2.04 4.5 10.5c0 2.49-1.04 5.57-1.6 7.19-.14.4-.51.64-.91.64H10c-.4 0-.77-.24-.91-.64-.56-1.62-1.6-4.7-1.6-7.19C7.5 4.54 12 2.5 12 2.5zm0 8.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM6 13.5c-1.1 1.1-1.5 3.5-1.5 5l2.5-1-.5-4zm12 0l-.5 4 2.5 1c0-1.5-.4-3.9-1.5-5z',
+chk:'M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z',
+search:'M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z',
+exit:'M10.09 15.59L11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67l-2.58 2.59zM19 3H5a2 2 0 00-2 2v4h2V5h14v14H5v-4H3v4a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2z'};
+const ic=(n,c='#fff',s=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${c}" style="flex:none"><path d="${IC[n]}"/></svg>`;
+/* ---------- artes vetoriais do app ---------- */
+const DADO=(s)=>`<svg width="${s}" height="${s}" viewBox="0 0 100 100"><path d="M50 10L84.64 30 50 50 15.36 30z" fill="#FF4FA3"/><path d="M15.36 30L50 50V90L15.36 70z" fill="#7047EB"/><path d="M50 50L84.64 30V70L50 90z" fill="#397BFF"/><circle cx="50" cy="30" r="4" fill="#fff"/><circle cx="32.8" cy="60" r="4" fill="#fff"/><circle cx="67.2" cy="60" r="4" fill="#fff"/></svg>`;
+const CONTROLE=`<svg width="54" height="54" viewBox="0 0 100 100"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7047EB"/><stop offset="1" stop-color="#397BFF"/></linearGradient></defs><path d="M20 30Q50 20 80 30Q95 50 85 80Q70 90 60 65Q50 60 40 65Q30 90 15 80Q5 50 20 30Z" fill="url(#lg)"/><rect x="23.1" y="46.2" width="9.9" height="3.7" fill="#fff"/><rect x="26.2" y="43.1" width="3.7" height="9.9" fill="#fff"/><circle cx="76.3" cy="48" r="2.2" fill="#FF4FA3"/><circle cx="67.7" cy="48" r="2.2" fill="#FFD166"/><circle cx="72" cy="43.7" r="2.2" fill="#397BFF"/><circle cx="72" cy="52.3" r="2.2" fill="#45D483"/></svg>`;
+const LG={minecraft:['#45D483','<path d="M50 8L86.4 29 50 50 13.6 29z" fill="#45D483"/><path d="M13.6 29L50 50V92L13.6 71z" fill="#8B5A2B"/><path d="M50 50L86.4 29V71L50 92z" fill="#654321"/>'],
+easportsfc:['#397BFF','<path d="M20 10H80V50Q80 90 50 98Q20 90 20 50Z" fill="#397BFF"/><circle cx="50" cy="48" r="25" fill="#fff"/><path d="M50 37L60.5 44.6 56.5 56.9H43.5L39.5 44.6z" fill="#17172B"/>'],
+amongus:['#FF4FA3','<path d="M35 25Q50 10 65 25V80H55V90H45V80H35Z" fill="#FF4FA3"/><path d="M45 30Q75 30 75 45Q75 60 45 60Q40 45 45 30Z" fill="#80D8FF"/>'],
+thesims4:['#45D483','<path d="M50 5L82 50H50z" fill="#69F0AE"/><path d="M50 5L18 50H50z" fill="#45D483"/><path d="M50 50H82L50 95z" fill="#00C853"/><path d="M50 50H18L50 95z" fill="#00E676"/>'],
+fortnite:['#7047EB','<path d="M25 15H85V38H52V52H78V72H52V92H25z" fill="#7047EB"/>'],
+valorant:['#FF4FA3','<path d="M10 15L48 85H68L30 15z" fill="#FF4FA3"/><path d="M62 15H90L75 45H48z" fill="#fff"/>'],
+rocketleague:['#397BFF','<path d="M15 65L35 35H75L90 65z" fill="#397BFF"/><circle cx="32" cy="68" r="10" fill="#fff"/><circle cx="73" cy="68" r="10" fill="#fff"/><rect x="0" y="45" width="15" height="15" fill="#FF4FA3"/>'],
+mariokart:['#FF5252','<circle cx="50" cy="50" r="40" fill="none" stroke="#FF5252" stroke-width="7"/><circle cx="50" cy="50" r="15" fill="#FFD166"/><path d="M10 50H90M50 50V90" stroke="#FF5252" stroke-width="7"/>']};
+const logo=(k,s=58)=>{const c=LG[k][0];return `<div class="logo" style="width:${s}px;height:${s}px;background:${c}33;border:2px solid ${c}cc"><svg width="${s-16}" height="${s-16}" viewBox="0 0 100 100">${LG[k][1]}</svg></div>`};
+const DEC=k=>{let o='';const W=320,H=92;
+if(k=='minecraft')for(let x=160;x<W;x+=7.3)for(let y=0;y<H;y+=7.3)o+=`<rect x="${x}" y="${y}" width="6" height="6" fill="none" stroke="#45D483" stroke-opacity=".08" stroke-width=".4"/>`;
+if(k=='easportsfc')o=`<circle cx="272" cy="46" r="38" fill="none" stroke="#397BFF" stroke-opacity=".14" stroke-width=".7"/><path d="M272 0V92" stroke="#397BFF" stroke-opacity=".12" stroke-width=".7"/>`;
+if(k=='amongus')o=[[224,18,1.2],[272,32,.8],[250,69,1.3],[294,75,1]].map(a=>`<circle cx="${a[0]}" cy="${a[1]}" r="${a[2]}" fill="#fff" fill-opacity=".22"/>`).join('');
+if(k=='thesims4')o=`<path d="M262 9L294 46 262 83 230 46z" fill="#45D483" fill-opacity=".12"/>`;
+if(k=='fortnite')o=`<circle cx="272" cy="46" r="14" fill="none" stroke="#7047EB" stroke-opacity=".15" stroke-width=".7"/><circle cx="272" cy="46" r="8" fill="none" stroke="#FF4FA3" stroke-opacity=".12" stroke-width=".5"/>`;
+if(k=='valorant')o=`<circle cx="262" cy="46" r="13" fill="none" stroke="#FF4FA3" stroke-opacity=".15" stroke-width=".7"/><path d="M245 46H279M262 29V63" stroke="#FF4FA3" stroke-opacity=".15" stroke-width=".7"/>`;
+if(k=='rocketleague'||k=='mariokart')for(let x=208;x<W;x+=10.6)for(let y=0;y<H;y+=10.6)o+=`<rect x="${x}" y="${y}" width="5.3" height="5.3" fill="#FFD166" fill-opacity=".09"/>`;
+return `<svg class="dc" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${o}</svg>`};
+const GAMES=[['minecraft','Minecraft','Sandbox / Aventura','Construa, explore e sobreviva num mundo infinito de blocos.'],['easportsfc','EA Sports FC / FIFA','Esportes / Futebol','Mostre suas habilidades nos gramados virtuais com os melhores times.'],['amongus','Among Us','Party / Mistério','Descubra quem é o Impostor antes que a nave seja sabotada!'],['thesims4','The Sims 4','Simulação de Vida','Crie Sims, viva vidas hilárias e construa a casa dos sonhos.'],['fortnite','Fortnite','Battle Royale','Construa, atire e seja o último sobrevivente na ilha do Caos.'],['valorant','Valorant','FPS Tático','Combine mira afiada e habilidades de agentes num combate 5v5.'],['rocketleague','Rocket League','Esportes / Ação','Futebol de carros turbinados com acrobacias aéreas incríveis.'],['mariokart','Mario Kart','Corrida / Party','Corra em pistas malucas e jogue cascos em seus melhores amigos.']];
+/* ---------- componentes ---------- */
+const XP=()=>`<div class="card xp"><div class="badge">${ic('awe','#FFD166',16)}<span>NÍVEL 13</span></div><div class="xpc"><div class="xpr"><span class="s">XP DO JOGADOR</span><b class="pv">1240 PTS</b></div><div class="track"><i class="fill"></i></div></div></div>`;
+const BACK=id=>`<div class="back" id="${id||''}">${ic('back','#fff',22)}</div>`;
+const MCARD=`<div class="mcard" style="border:2px solid rgba(255,79,163,.6);padding:20px"><div class="row" style="justify-content:space-between"><div class="bdg" style="background:var(--c2)">${ic('tgt','#7047EB',16)}Objetivo</div><div class="bdg" style="background:rgba(255,79,163,.2);color:var(--pk)"><i style="width:8px;height:8px;border-radius:50%;background:var(--pk)"></i>Difícil • +50 PTS</div></div><div style="font-size:22px;font-weight:700;margin:16px 0 8px">Impacto de Habilidade</div><div style="font-size:15px;line-height:22px;color:var(--t2)">Consiga pelo menos 2 eliminações diretas usando habilidades do agente.</div></div>`;
+const nv=[['home','Início','inicio'],['pad','Catálogo','catalogo'],['rank','Ranking','ranking'],['cup','Conquistas','conquistas'],['user','Perfil','perfil']];
+$('#nav').innerHTML=nv.map(n=>`<div data-t="${n[2]}"><i>${ic(n[0],'',24)}</i>${n[1]}</div>`).join('');
+const CH=['Todos','Sandbox','Esportes','Party','Simulação de Vida','Battle Royale','FPS Tático','Corrida'];
+const RK=[['GiuliaGC',13,10,1290,'pad'],['Rafa_Nox',13,12,1265,'cup'],['Lia.Bit',12,11,1180,'rocket'],['Dudu_Pixel',11,9,1105,'tgt'],['Mari7',10,8,990,'star']];
+const AC=[['Primeira Vitória','Concluiu sua primeira missão no Game Chaos com sucesso!',1,1,'cup'],['Veterano das Missões','Conclua 10 missões com sucesso acumulando pontos.',10,10,'mil','new'],['Lenda Viva','Cumpra com maestria uma missão de dificuldade Lendária (100 pts).',0,1],['Imparável','Alcance uma sequência de 5 missões concluídas sem nenhuma falha.',3,5],['Mestre do Caos','Complete com sucesso todas as etapas do Modo Caos numa rodada.',0,1],['Competidor Nato','Participe de 10 rodadas em salas competitivas com seus amigos.',4,10]];
+const ST=(t,v,i,c)=>`<div class="sc2"><div class="h">${ic(i,c,16)}${t}</div><b style="color:${c}">${v}</b></div>`;
+$('#app').innerHTML=`
+<section class="scr col" id="s-splash" style="padding:24px;align-items:center;justify-content:center">
+ <div class="sc">${DADO(72)}</div><div style="height:28px"></div>
+ <div style="font-size:36px;font-weight:700;letter-spacing:2px">GAME CHAOS</div><div style="height:8px"></div>
+ <div style="font-size:15px;font-weight:500;color:var(--t2);text-align:center;line-height:1.35">Transforme suas partidas em desafios imprevisíveis!</div><div style="height:24px"></div>
+ ${CONTROLE}<div style="height:40px"></div>
+ <div class="bt g2" id="start">COMEÇAR O CAOS</div>
+</section>
+<section class="scr nv col" id="s-inicio" style="gap:20px">
+ <div class="row" style="justify-content:space-between;margin-top:12px;flex:none"><div><div style="font-size:12px;font-weight:700;color:var(--t2)">BEM-VINDO AO CAOS,</div><div class="t24">GiuliaGC</div></div><div style="width:50px;height:50px;border-radius:50%;background:rgba(112,71,235,.3);display:grid;place-items:center">${ic('pad','#7047EB',26)}</div></div>
+ ${XP()}
+ <div style="font-size:18px;font-weight:700;flex:none">MODOS DE JOGO</div>
+ <div class="col" style="gap:14px;flex:none">
+  <div class="mode g1" id="m-esp">${ic('pad','#fff',36)}<div><b>Escolher o Jogo</b><span>Selecione um jogo específico do catálogo e receba missões aleatórias sob medida.</span></div></div>
+  <div class="mode g2">${ic('dice','#fff',36)}<div><b>Sorteio Completo</b><span>O Caos decide tudo: qual jogo jogar, qual missão cumprir e a dificuldade!</span></div></div>
+  <div class="mode g3">${ic('cup','#fff',36)}<div><b>Modo Competição</b><span>Jogue em rodadas com seus amigos, acumule pontos e veja quem é o campeão!</span></div></div>
+  <div class="mode g4" id="m-caos">${ic('fire','#fff',36)}<div><b>Modo Caos</b><span>Receba uma Tríade Insana: Missão principal + Restrição absurda + Objetivo Bônus!</span></div></div>
+ </div>
+ <div class="card row" style="gap:14px;padding:18px;flex:none">${ic('fire','#FFD166',32)}<div><div style="font-size:14px;font-weight:700;color:var(--gd)">DESAFIO DIÁRIO DO CAOS</div><div style="font-size:12px;color:var(--t2);margin-top:4px">Complete 3 missões hoje e ganhe +50 XP bônus!</div></div></div>
+ <div class="sp" style="height:16px"></div>
+</section>
+<section class="scr nv col" id="s-catalogo">
+ ${BACK()}
+ <div class="t24" style="flex:none">CATÁLOGO DE JOGOS</div><div class="sub" style="margin:0 0 16px;flex:none">Escolha um jogo ou deixe o Caos sortear!</div>
+ <div class="tf" id="tf"><label>Pesquisar jogo...</label><span id="q"></span><span class="caret"></span></div><div style="height:14px;flex:none"></div>
+ <div class="chips">${CH.map((c,i)=>`<div class="chip ${i?'':'a'}">${c}</div>`).join('')}</div><div style="height:16px;flex:none"></div>
+ <div class="col" style="gap:12px">${GAMES.map(g=>`<div class="gcard" id="gc-${g[0]}" data-n="${g[1].toLowerCase()}">${DEC(g[0])}<div class="in">${logo(g[0],58)}<div style="min-width:0"><b>${g[1]}</b><div class="ct">${g[2]}</div><div class="ds">${g[3]}</div></div></div></div>`).join('')}</div>
+ <div class="sp" style="height:16px"></div>
+</section>
+<section class="scr col" id="s-sorteio" style="padding-bottom:20px">
+ ${BACK()}
+ <div class="row" style="gap:8px;flex:none">${ic('dice','#FFD166',28)}<div class="t24" style="color:var(--gd)">SORTEIO DO CAOS</div></div>
+ <div class="sub" style="margin:4px 0 20px;flex:none">Deixe o destino decidir seu próximo desafio!</div>
+ <div class="sbox"><div class="sci" id="sci"></div><div id="sLb" style="font-size:14px;font-weight:700;letter-spacing:2px;color:var(--gd);margin-bottom:8px">SORTEIO CONCLUÍDO!</div><div id="sTx" style="font-size:22px;font-weight:700;text-align:center;white-space:pre-line;line-height:1.25">Valorant</div></div>
+ <div style="height:20px;flex:none"></div>
+ <div class="bt g1" id="bSortear">${ic('awe','#fff',24)}SORTEAR MISSÃO AGORA</div>
+ <div class="fade col" id="sPost">
+  <div class="mcard" style="border:2px solid rgba(255,79,163,.8);padding:20px;background:var(--c1)">${DEC('valorant')}<div style="position:relative">
+   <div class="row" style="gap:12px">${logo('valorant',48)}<div><div style="font-size:18px;font-weight:700">Valorant</div><div style="font-size:12px;font-weight:500;color:var(--bl)">Jogo Selecionado • FPS Tático</div></div></div>
+   <div style="background:var(--c2);border-radius:14px;padding:14px;margin-top:16px"><div style="font-size:11px;font-weight:700;letter-spacing:1px;color:var(--gd)">INSTRUÇÕES E OBJETIVO DA MISSÃO</div><div style="font-size:20px;font-weight:700;margin:6px 0">Impacto de Habilidade</div><div style="font-size:14px;line-height:20px;color:var(--t2)">Consiga pelo menos 2 eliminações diretas usando habilidades do agente.</div></div>
+   <div class="row" style="justify-content:space-between;margin-top:16px"><div class="bdg" style="background:rgba(255,79,163,.2);color:var(--pk);font-size:13px;padding:8px 12px;border-radius:10px"><i style="width:10px;height:10px;border-radius:50%;background:var(--pk)"></i>Dificuldade: Difícil</div><div class="bdg" style="background:rgba(255,209,102,.2);color:var(--gd);font-size:14px;padding:8px 12px;border-radius:10px">${ic('star','#FFD166',16)}+50 PTS</div></div></div></div>
+  <div class="row" style="gap:10px;margin-top:20px"><div class="bt g1" style="flex:1;font-size:14px;padding:0 8px">${ic('refresh','#fff',20)}Gerar Nova Missão</div><div class="bt g2" style="flex:1.1;font-size:14px;padding:0 8px">${ic('ok','#fff',20)}Missão Finalizada</div></div>
+  <div class="bt gg" id="bSecreta" style="margin-top:12px">IR PARA A MISSÃO SECRETA</div><div style="height:16px;flex:none"></div>
+ </div>
+</section>
+<section class="scr col" id="s-secreta" style="justify-content:center">
+ ${BACK('bk2')}<div style="flex:1"></div>
+ <div class="row" style="gap:8px;justify-content:center">${ic('eyeoff','#FFD166',28)}<div class="t24" style="color:var(--gd)">DESAFIO DA PARTIDA</div></div>
+ <div style="font-size:14px;color:var(--t2);margin:4px 0 24px;text-align:center">Jogador: GiuliaGC • Jogo: Valorant</div>
+ <div id="sHid" class="mcard" style="border:2px solid rgba(255,79,163,.6);padding:20px"><div class="hide-card"><div style="width:64px;height:64px;border-radius:50%;background:rgba(255,209,102,.2);display:grid;place-items:center">${ic('eyeoff','#FFD166',36)}</div><div style="font-size:18px;font-weight:700;color:var(--gd);margin:12px 0 6px">MISSÃO SECRETA DA PARTIDA</div><div style="font-size:13px;color:var(--t2);text-align:center">Mantenha a tela oculta dos outros jogadores!</div></div></div>
+ <div id="sRev" style="display:none">${MCARD}</div>
+ <div style="height:24px;flex:none"></div>
+ <div class="bt g1" id="bReveal">TOQUE PARA REVELAR</div>
+ <div class="fade" id="bReg" style="margin-top:16px"><div class="bt g2">REGISTRAR RESULTADO DA PARTIDA</div></div>
+ <div style="flex:1"></div>
+</section>
+<section class="scr col" id="s-caos" style="justify-content:center">
+ ${BACK()}<div style="flex:1"></div>
+ <div class="row" style="gap:8px;justify-content:center">${ic('fire','#FF4FA3',28)}<div class="t24" style="color:var(--pk)">MODO CAOS ATIVADO</div></div>
+ <div style="font-size:16px;font-weight:700;margin:4px 0 16px;text-align:center">Jogo: Valorant</div>
+ <div class="cc" style="padding:0;background:none">${MCARD}</div>
+ <div class="cc" style="margin-top:12px;border:2px solid var(--pk)"><div class="row" style="gap:6px">${ic('block','#FF4FA3',20)}<span style="font-size:13px;font-weight:700;color:var(--pk)">RESTRIÇÃO INESPERADA (+15 PTS)</span></div><div style="font-size:14px;margin-top:6px">Jogue sem olhar para o minimapa/radar.</div></div>
+ <div class="cc" style="margin-top:12px;border:2px solid var(--gd)"><div class="row" style="gap:6px">${ic('star','#FFD166',20)}<span style="font-size:13px;font-weight:700;color:var(--gd)">OBJETIVO BÔNUS (+20 PTS)</span></div><div style="font-size:14px;margin-top:6px">Completar a missão principal sem morrer nenhuma vez.</div></div>
+ <div class="row" style="gap:10px;margin-top:20px"><div class="bt g1" style="flex:1">Re-sortear</div><div class="bt g2" id="bAceitar" style="flex:1.4">ACEITAR CAOS</div></div>
+ <div style="flex:1"></div>
+</section>
+<section class="scr col" id="s-resultado" style="align-items:stretch;justify-content:center">
+ ${BACK()}<div style="flex:1"></div>
+ <div class="row" style="gap:8px;justify-content:center">${ic('ok','#FFD166',28)}<div class="t24" style="color:var(--gd)">RESULTADO DA PARTIDA</div></div>
+ <div class="sub" style="margin:4px 0 24px;text-align:center">Valorant • Impacto de Habilidade</div>
+ <div class="card" style="padding:20px;display:flex;flex-direction:column;gap:12px">
+  <div class="row" style="justify-content:space-between"><b style="font-size:15px">Missão Principal Concluída?</b><div class="ck" id="ck1" style="background:var(--gr)">${ic('chk','#17172B',16)}</div></div>
+  <div class="row" style="justify-content:space-between"><span style="font-size:14px;color:var(--pk)">Restrição Inesperada (+15 pts)?</span><div class="ck" style="border:2px solid var(--t2)"></div></div>
+  <div class="row" style="justify-content:space-between"><span style="font-size:14px;color:var(--gd)">Objetivo Bônus (+20 pts)?</span><div class="ck" style="border:2px solid var(--t2)"></div></div>
+ </div>
+ <div style="text-align:center;margin-top:24px;font-size:13px;font-weight:700;color:var(--t2)">PONTUAÇÃO OBTIDA:</div>
+ <div style="text-align:center;position:relative;margin-bottom:30px"><div class="pb" id="pb">+50 PTS</div><div class="saved" id="saved">Concluída • Resultado salvo</div></div>
+ <div class="bt g2" id="bSalvar">CONFIRMAR E SALVAR</div>
+ <div style="flex:1"></div>
+</section>
+<section class="scr nv col" id="s-ranking">
+ <div style="height:16px;flex:none"></div>
+ <div class="row" style="gap:8px;align-items:flex-start;flex:none">${ic('cup','#FFD166',28)}<div class="t24" style="line-height:1.15">RANKING DOS JOGADORES</div></div>
+ <div class="sub" style="margin:4px 0 16px;flex:none">Veja quem são as lendas do Game Chaos!</div>
+ <div class="tabs"><div class="a">GLOBAL</div><div>SALA ATIVA</div></div><div style="height:16px;flex:none"></div>
+ <div class="col" style="gap:10px" id="rk">${RK.map((r,i)=>{const pc=['#FFD166','#C0C0C0','#CD7F32','#A0A0C0','#A0A0C0'][i];return `<div class="pl" style="opacity:0;transform:translateX(-24px);transition:.5s ${i*.12}s"><div class="pos" style="background:${pc}33;color:${pc}">#${i+1}</div><div class="av">${ic(r[4],'#7047EB',24)}</div><div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:700">${r[0]}</div><div style="font-size:12px;color:var(--t2);margin-top:2px">Nível ${r[1]} • ${r[2]} vitórias</div></div><b style="font-size:16px;color:var(--gd)">${r[3]} PTS</b></div>`}).join('')}</div>
+</section>
+<section class="scr nv col" id="s-conquistas">
+ <div style="height:16px;flex:none"></div>
+ <div class="row" style="gap:8px;flex:none">${ic('prem','#FFD166',28)}<div class="t24" style="line-height:1.15">CONQUISTAS E TROFÉUS</div></div>
+ <div class="sub" style="margin:4px 0 16px;flex:none">Complete desafios e desbloqueie recompensas!</div>
+ <div class="card" style="border-radius:18px;margin-bottom:14px;flex:none"><div style="font-size:12px;font-weight:700;color:var(--t2)">PROGRESSO DE TROFÉUS</div><div style="font-size:18px;font-weight:700;color:var(--gd);margin:4px 0 10px">2 de 8 Desbloqueados</div><div class="track" style="height:8px;border-radius:4px"><i class="fill" style="width:25%;background:var(--pu)"></i></div></div>
+ <div class="col" style="gap:10px">${AC.map(a=>{const u=a[2]>=a[3];return `<div class="ac ${u?'un':''} ${a[5]||''}"><div class="ib" style="background:${u?'rgba(255,209,102,.2)':'rgba(68,68,68,.3)'}">${ic(u?a[4]:'lock',u?'#FFD166':'#A0A0C0',26)}</div><div style="flex:1;min-width:0"><div class="row" style="gap:6px"><b style="font-size:16px;color:${u?'#fff':'#A0A0C0'}">${a[0]}</b>${u?ic('ok','#45D483',16):''}</div><div style="font-size:12px;color:var(--t2);margin:2px 0 4px;line-height:1.3">${a[1]}</div><div style="font-size:11px;font-weight:500;color:${u?'#FFD166':'#A0A0C0'}">Progresso: ${a[2]} / ${a[3]}</div></div></div>`}).join('')}</div>
+ <div class="sp" style="height:16px"></div>
+</section>
+<section class="scr nv col" id="s-perfil" style="gap:16px">
+ <div class="col" style="align-items:center;margin-top:12px;flex:none"><div style="width:90px;height:90px;border-radius:50%;background:radial-gradient(circle closest-side,#7047EB,#397BFF);display:grid;place-items:center">${ic('pad','#fff',48)}</div><div class="t24" style="margin-top:12px">GiuliaGC</div><div class="sub">Jogador Chaos</div></div>
+ ${XP()}
+ <div style="font-size:18px;font-weight:700;flex:none">ESTATÍSTICAS DO JOGADOR</div>
+ <div class="col" style="gap:10px;flex:none"><div class="row" style="gap:10px">${ST('Concluídas',10,'ok','#45D483')}${ST('Fracassadas',3,'no','#FF4FA3')}</div><div class="row" style="gap:10px">${ST('Vitórias',4,'cup','#FFD166')}${ST('Taxa Sucesso','77%','bar','#397BFF')}</div></div>
+ <div class="bt g1" style="margin-top:8px">${ic('hist','#fff',24)}VER HISTÓRICO DE PARTIDAS</div>
+ <div class="bt gx">${ic('exit','#fff',24)}SAIR DA CONTA</div>
+ <div class="sp" style="height:16px"></div>
+</section>`;
+/* ---------- fundo pixel art do app (canvas interno) ---------- */
+let paused=false,clock=0,last=performance.now();
+const bc=$('#bgc'),b2=bc.getContext('2d'),K=1/3,SW=360,SH=760;
+const ES=[[.1,.12,6,'#397BFF'],[.25,.35,8,'#FFD166'],[.42,.08,5,'#FF4FA3'],[.65,.22,7,'#7047EB'],[.85,.15,6,'#45D483'],[.15,.65,8,'#FF4FA3'],[.38,.82,6,'#397BFF'],[.72,.7,7,'#FFD166'],[.88,.88,5,'#45D483']];
+const BL=[[.18,1,16,'#45D483'],[.35,1.2,20,'#7047EB'],[.58,.9,14,'#397BFF'],[.78,1.1,18,'#FF4FA3'],[.92,.8,12,'#FFD166']];
+const CT=['  11111111  ',' 1111111111 ','111111111111','11 11  11  1','11111  11111','111111111111',' 11      11 ','  1      1  '],DT=['1111111111','1  1    11','1   1  1 1','11111111 1','1  1   1 1','1 1  1 1 1','11111111 1','1  1   1 1','1 1  1 1 1','1111111111'];
+const rgba=(h,a)=>{const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`};
+function pm(m,cx,cy,ps,col){const sx=cx-m[0].length*ps/2,sy=cy-m.length*ps/2;b2.fillStyle=col;m.forEach((r,y)=>[...r].forEach((c,x)=>{if(c=='1')b2.fillRect(sx+x*ps,sy+y*ps,ps,ps)}))}
+(function loop(n){requestAnimationFrame(loop);if(!paused)clock+=(n-last);last=n;const t=clock;b2.setTransform(2,0,0,2,0,0);b2.fillStyle='#17172B';b2.fillRect(0,0,SW,SH);
+let g=b2.createRadialGradient(SW*.2,SH*.2,0,SW*.2,SH*.2,SW*.6);g.addColorStop(0,rgba('#7047EB',.18));g.addColorStop(1,rgba('#7047EB',0));b2.fillStyle=g;b2.fillRect(0,0,SW,SH);
+g=b2.createRadialGradient(SW*.8,SH*.7,0,SW*.8,SH*.7,SW*.6);g.addColorStop(0,rgba('#FF4FA3',.14));g.addColorStop(1,rgba('#FF4FA3',0));b2.fillStyle=g;b2.fillRect(0,0,SW,SH);
+const ps=40*K,off=((t%2500)/2500)*ps;b2.lineWidth=1.5*K;b2.strokeStyle=rgba('#7047EB',.035);for(let x=0;x<SW;x+=ps){b2.beginPath();b2.moveTo(x,0);b2.lineTo(x,SH);b2.stroke()}
+b2.strokeStyle=rgba('#397BFF',.035);for(let y=-ps+off;y<SH+ps;y+=ps){b2.beginPath();b2.moveTo(0,y);b2.lineTo(SW,y);b2.stroke()}
+const ph=(t%3600)/1800,tri=ph<1?ph:2-ph,e=.2+.65*(tri*tri*(3-2*tri));
+ES.forEach(s=>{const x=s[0]*SW,y=s[1]*SH,z=s[2]*K;b2.fillStyle=rgba(s[3],e*.6);b2.fillRect(x,y,z,z);b2.fillStyle=`rgba(255,255,255,${e*.8})`;b2.fillRect(x+z*.25,y+z*.25,z*.5,z*.5)});
+BL.forEach(b=>{const x=b[0]*SW,pr=1-(((t/8000)*b[1])%1),y=pr*(SH+100*K)-50*K,z=b[2]*K;b2.fillStyle=rgba(b[3],.12);b2.fillRect(x,y,z,z);b2.strokeStyle=rgba(b[3],.22);b2.lineWidth=2*K;b2.strokeRect(x,y,z,z);b2.fillStyle='rgba(255,255,255,.18)';b2.fillRect(x+2*K,y+2*K,z*.35,z*.35)});
+pm(CT,SW*.85,SH*.22,4*K,rgba('#7047EB',.08));pm(DT,SW*.15,SH*.78,4.5*K,rgba('#FF4FA3',.08))})(performance.now());
+/* ---------- fundo da página (fora do aparelho) ---------- */
+const cv=$('#bg'),cx=cv.getContext('2d');let W,H;const stars=[...Array(60)].map(()=>({x:Math.random(),y:Math.random(),p:Math.random()*6,s:Math.random()>.7?4:2}));
+const blocks=[...Array(10)].map((_,i)=>({x:Math.random(),y:Math.random(),s:10+Math.random()*16,v:.15+Math.random()*.3,c:['#7047EB','#397BFF','#FF4FA3','#FFD166'][i%4]}));
+function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}rs();addEventListener('resize',rs);
+(function dr(t){requestAnimationFrame(dr);if(paused)return;t/=1000;cx.fillStyle='#12122a';cx.fillRect(0,0,W,H);
+stars.forEach(s=>{cx.globalAlpha=.3+.7*Math.abs(Math.sin(t*1.5+s.p));cx.fillStyle='#fff';cx.fillRect(s.x*W,s.y*H*.7,s.s,s.s)});cx.globalAlpha=1;
+const hz=H*.62;cx.strokeStyle='rgba(112,71,235,.4)';cx.lineWidth=1.5;for(let i=-14;i<=14;i++){cx.beginPath();cx.moveTo(W/2+i*20,hz);cx.lineTo(W/2+i*W/9,H);cx.stroke()}
+for(let i=0;i<10;i++){const k=((i+t*.35)%10)/10,y=hz+(H-hz)*k*k;cx.globalAlpha=.2+k*.6;cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke()}cx.globalAlpha=1;
+blocks.forEach(b=>{b.y-=b.v/H*2;if(b.y<-.05)b.y=1.05;cx.globalAlpha=.55;cx.fillStyle=b.c;cx.fillRect(b.x*W,b.y*H,b.s,b.s);cx.fillStyle='rgba(255,255,255,.35)';cx.fillRect(b.x*W,b.y*H,b.s,3)});cx.globalAlpha=1})(0);
+/* ---------- escala ---------- */
+let sc=1;const fit=()=>{sc=Math.min(innerHeight/820,innerWidth/420,1.15);document.documentElement.style.setProperty('--s',sc)};fit();addEventListener('resize',fit);
+/* ---------- navegação e estado ---------- */
+let run=0;const scr=$('#screen'),cur=$('#cur');
+const NONAV=['splash','sorteio','secreta','caos','resultado'];
+const ACT={inicio:'inicio',catalogo:'catalogo',ranking:'ranking',conquistas:'conquistas',perfil:'perfil'};
+function go(id){$$('.scr').forEach(e=>e.classList.toggle('on',e.id==='s-'+id));$('#nav').classList.toggle('show',!NONAV.includes(id));$$('#nav div').forEach(d=>d.classList.toggle('act',d.dataset.t===ACT[id]));
+ const s=$('#s-'+id);if(s)s.scrollTop=0;
+ if(id=='ranking')$$('#rk .pl').forEach(p=>{p.style.opacity=0;p.style.transform='translateX(-24px)';requestAnimationFrame(()=>requestAnimationFrame(()=>{p.style.opacity=1;p.style.transform='none'}))});
+ if(id=='caos')$$('#s-caos .cc').forEach((c,i)=>{c.classList.remove('in');setTimeout(()=>c.classList.add('in'),350+i*450)});
+ if(id=='inicio'||id=='perfil')setTimeout(()=>setXP(xpv),150)}
+let xpv=1240;
+function setXP(p){xpv=p;$$('.pv').forEach(e=>e.textContent=p+' PTS');$$('.xp .fill').forEach(f=>f.style.width=(p%100)+'%')}
+function setIcon(h){$('#sci').innerHTML=h}
+function reset(){xpv=1240;$$('.xp .fill').forEach(f=>{f.style.transition='none';f.style.width='0'});setTimeout(()=>$$('.xp .fill').forEach(f=>f.style.transition=''),60);$$('.pv').forEach(e=>e.textContent='1240 PTS');
+ go('splash');cur.style.left='180px';cur.style.top='690px';$('#q').textContent='';$('#tf').className='tf';$$('.gcard').forEach(g=>g.classList.remove('hide','sel'));
+ setIcon(ic('gps','#FFD166',48));$('#sLb').textContent='SORTEIO CONCLUÍDO!';$('#sTx').textContent='Valorant';$('#bSortear').style.display='flex';$('#sPost').classList.remove('in');$('#sPost').style.display='none';
+ $('#sHid').style.display='block';$('#sRev').style.display='none';$('#bReveal').textContent='TOQUE PARA REVELAR';$('#bReveal').className='bt g1';$('#bReg').classList.remove('in');$('#bReg').style.display='none';
+ $$('#s-caos .cc').forEach(c=>c.classList.remove('in'));$('#bSalvar').className='bt g2';$('#bSalvar').innerHTML='CONFIRMAR E SALVAR';$('#pb').style.color='';$('#pb').textContent='+50 PTS';$('#saved').classList.remove('in');$('#ck1').style.boxShadow='';$$('.scr').forEach(s=>s.scrollTop=0)}
+function flow(T){
+ const W=ms=>new Promise((ok,no)=>{let l=ms;const k=()=>{if(T!==run)return no();if(l<=0)return ok();if(!paused)l-=50;setTimeout(k,50)};k()});
+ const pos=el=>{const r=el.getBoundingClientRect(),s=scr.getBoundingClientRect();return[(r.left+r.width/2-s.left)/sc,(r.top+r.height/2-s.top)/sc]};
+ const tap=async(sel,fn)=>{const el=typeof sel=='string'?$(sel):sel;await W(60);const[x,y]=pos(el);cur.style.left=x+'px';cur.style.top=y+'px';await W(900);cur.classList.add('down');el.classList.add('press');const r=document.createElement('div');r.className='rip';r.style.left=x+'px';r.style.top=y+'px';scr.appendChild(r);setTimeout(()=>r.remove(),750);await W(200);cur.classList.remove('down');el.classList.remove('press');fn&&fn();await W(350)};
+ const go2=async id=>{go(id);await W(650)};
+ const scroll=async(id,top,ms=1000)=>{$('#s-'+id).scrollTo({top,behavior:'smooth'});await W(ms)};
+ return async()=>{
+  reset();await W(1600);
+  await tap('#start');await go2('inicio');await W(1600);
+  await scroll('inicio',330,1500);await scroll('inicio',0,900);
+  await tap('#m-esp');await go2('catalogo');await W(700);
+  await tap('#tf',()=>$('#tf').classList.add('f'));
+  for(const c of 'Valorant'){$('#q').textContent+=c;$('#tf').classList.add('h');const v=$('#q').textContent.toLowerCase();$$('.gcard').forEach(g=>g.classList.toggle('hide',!g.dataset.n.includes(v)));await W(190)}
+  await W(600);await tap('#gc-valorant',()=>$('#gc-valorant').classList.add('sel'));await W(300);
+  await go2('sorteio');await W(900);
+  await tap('#bSortear',()=>{$('#bSortear').style.display='none'});
+  setIcon(`<div class="spin">${DADO(56)}</div>`);$('#sLb').textContent='ROLETANDO O CAOS...';
+  const nm=['Especialista em Habilidades','Mestre da Spike','Ninja Desarmador','Impacto de Habilidade','Mestre da Spike','Especialista em Habilidades','Ninja Desarmador','Mestre da Spike'];
+  for(let i=0,d=130;i<nm.length;i++,d+=i>4?120:15){$('#sTx').textContent='Valorant\n'+nm[i];await W(d)}
+  setIcon(ic('gps','#FFD166',48));$('#sci').classList.add('pop');$('#sLb').textContent='SORTEIO CONCLUÍDO!';$('#sTx').textContent='Valorant\nImpacto de Habilidade';
+  $('#sPost').style.display='flex';await W(60);$('#sPost').classList.add('in');await W(1800);
+  await scroll('sorteio',420,1200);await W(600);
+  await tap('#bSecreta');await go2('secreta');await W(1000);
+  await tap('#bReveal',()=>{$('#sHid').style.display='none';$('#sRev').style.display='block';$('#bReveal').textContent='ESCONDER MISSÃO';$('#bReveal').className='bt gd';$('#bReg').style.display='block';setTimeout(()=>$('#bReg').classList.add('in'),30)});await W(2000);
+  await tap('#bReveal',()=>{$('#sHid').style.display='block';$('#sRev').style.display='none';$('#bReveal').textContent='TOQUE PARA REVELAR';$('#bReveal').className='bt g1';$('#bReg').classList.remove('in');$('#bReg').style.display='none'});await W(900);
+  await tap('#bReveal',()=>{$('#sHid').style.display='none';$('#sRev').style.display='block';$('#bReveal').textContent='ESCONDER MISSÃO';$('#bReveal').className='bt gd';$('#bReg').style.display='block';setTimeout(()=>$('#bReg').classList.add('in'),30)});await W(1500);
+  await tap('#bk2');await go2('inicio');await scroll('inicio',330,1200);
+  await tap('#m-caos');await go2('caos');await W(2800);
+  await tap('#bAceitar');await go2('resultado');await W(1400);
+  await tap('#bSalvar',()=>{const b=$('#bSalvar');b.className='bt gv';b.style.color='#0d2a1a';b.innerHTML=ic('ok','#0d2a1a',24)+'CONCLUÍDA (+50 PTS)';$('#pb').style.color='#45D483';$('#saved').classList.add('in');$('#ck1').style.boxShadow='0 0 18px #45D483';setXP(1290)});await W(2600);
+  await tap('#nav [data-t=ranking]');await go2('ranking');await W(3000);
+  await tap('#nav [data-t=conquistas]');await go2('conquistas');await W(1800);await scroll('conquistas',160,1400);await scroll('conquistas',0,900);
+  await tap('#nav [data-t=perfil]');await go2('perfil');await W(1200);await scroll('perfil',200,1500);await W(1500);
+ }}
+async function loop(T){const f=flow(T);try{while(T===run){await f()}}catch(e){}}
+function start(){run++;paused=false;document.body.classList.remove('paused');$('#bp').textContent='Pausar';loop(run)}
+$('#bp').onclick=()=>{paused=!paused;document.body.classList.toggle('paused',paused);$('#bp').textContent=paused?'Retomar':'Pausar'};
+$('#br').onclick=start;
+(document.fonts?document.fonts.ready:Promise.resolve()).then(start);
+</script>
+</body>
+</html>
